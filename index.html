@@ -1,0 +1,2643 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Git & GitHub — Visual Guide</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,700&family=Geist+Mono:wght@400;500;600&family=Cabinet+Grotesk:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #f5f2eb;
+        --bg2: #ece9e0;
+        --ink: #1c1917;
+        --ink2: #57534e;
+        --ink3: #a8a29e;
+        --cream: #faf8f3;
+        --orange: #e85d2f;
+        --orange2: #ff8a5b;
+        --green: #1a6641;
+        --green2: #22c55e;
+        --blue: #1e3a8a;
+        --blue2: #3b82f6;
+        --yellow: #b45309;
+        --card: #ffffff;
+        --border: #e2ddd6;
+        --r: 12px;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Cabinet Grotesk", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        overflow-x: hidden;
+      }
+
+      /* CURSOR */
+      .cursor {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--orange);
+        border-radius: 50%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 9999;
+        transition:
+          transform 0.15s ease,
+          border-color 0.2s;
+        transform: translate(-50%, -50%);
+      }
+      .cursor.hovered {
+        transform: translate(-50%, -50%) scale(2.5);
+        border-color: var(--orange2);
+        opacity: 0.5;
+      }
+
+      /* NOISE */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.6;
+      }
+
+      /* NAV */
+      nav {
+        position: fixed;
+        top: 1.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: 100px;
+        padding: 0.5rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.2rem;
+        z-index: 100;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+      }
+      nav a {
+        text-decoration: none;
+        color: var(--ink2);
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.4rem 0.85rem;
+        border-radius: 100px;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      nav a:hover,
+      nav a.active {
+        background: var(--orange);
+        color: #fff;
+      }
+      .nav-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--border);
+        flex-shrink: 0;
+      }
+
+      /* HERO */
+      .hero {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 8rem 2rem 4rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 60% 50% at 20% 50%,
+            rgba(232, 93, 47, 0.08) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 50% 60% at 80% 30%,
+            rgba(30, 58, 138, 0.06) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 40% 40% at 60% 80%,
+            rgba(26, 102, 65, 0.06) 0%,
+            transparent 70%
+          );
+      }
+      .hero-grid-bg {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(var(--border) 1px, transparent 1px),
+          linear-gradient(90deg, var(--border) 1px, transparent 1px);
+        background-size: 40px 40px;
+        opacity: 0.5;
+      }
+      .hero-inner {
+        position: relative;
+        text-align: center;
+        max-width: 900px;
+        z-index: 1;
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 0.4rem 1rem;
+        border-radius: 100px;
+        font-family: "Geist Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--orange);
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        margin-bottom: 2rem;
+        animation: fadeDown 0.6s ease both;
+      }
+      .badge-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green2);
+        animation: pulse 2s ease infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .hero h1 {
+        font-family: "Fraunces", serif;
+        font-size: clamp(3.5rem, 9vw, 8rem);
+        font-weight: 900;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        animation: fadeUp 0.7s 0.1s ease both;
+      }
+      .hero h1 .italic {
+        font-style: italic;
+        font-weight: 300;
+        color: var(--orange);
+      }
+      .hero-sub {
+        margin-top: 1.5rem;
+        font-size: 1.15rem;
+        color: var(--ink2);
+        max-width: 560px;
+        margin-inline: auto;
+        line-height: 1.65;
+        animation: fadeUp 0.7s 0.2s ease both;
+      }
+      .hero-cta {
+        margin-top: 2.5rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        animation: fadeUp 0.7s 0.3s ease both;
+      }
+      .btn-p {
+        background: var(--orange);
+        color: #fff;
+        padding: 0.75rem 2rem;
+        border-radius: 100px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        box-shadow: 0 4px 20px rgba(232, 93, 47, 0.35);
+      }
+      .btn-p:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(232, 93, 47, 0.45);
+      }
+      .btn-s {
+        background: transparent;
+        color: var(--ink);
+        padding: 0.75rem 2rem;
+        border-radius: 100px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+        border: 1.5px solid var(--border);
+        transition: all 0.2s;
+      }
+      .btn-s:hover {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: #fff;
+      }
+
+      /* floating commits */
+      .hero-floats {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        animation: fadeUp 1s 0.5s ease both;
+      }
+      .fc {
+        position: absolute;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.65rem 1rem;
+        font-family: "Geist Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--ink2);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        white-space: nowrap;
+      }
+      .fc-hash {
+        color: var(--orange);
+        font-weight: 600;
+      }
+      .fc1 {
+        top: 22%;
+        left: 5%;
+        transform: rotate(-3deg);
+        animation: fl1 6s ease-in-out infinite;
+      }
+      .fc2 {
+        top: 30%;
+        right: 4%;
+        transform: rotate(2deg);
+        animation: fl2 7s ease-in-out infinite;
+      }
+      .fc3 {
+        bottom: 28%;
+        left: 8%;
+        transform: rotate(1.5deg);
+        animation: fl1 8s 1s ease-in-out infinite;
+      }
+      .fc4 {
+        bottom: 22%;
+        right: 7%;
+        transform: rotate(-2deg);
+        animation: fl2 6.5s 0.5s ease-in-out infinite;
+      }
+      @keyframes fl1 {
+        0%,
+        100% {
+          transform: rotate(-3deg) translateY(0);
+        }
+        50% {
+          transform: rotate(-3deg) translateY(-10px);
+        }
+      }
+      @keyframes fl2 {
+        0%,
+        100% {
+          transform: rotate(2deg) translateY(0);
+        }
+        50% {
+          transform: rotate(2deg) translateY(-8px);
+        }
+      }
+
+      /* SECTION */
+      section {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 6rem 2rem;
+        position: relative;
+        z-index: 1;
+      }
+      .s-tag {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--orange);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .s-tag::before {
+        content: "";
+        width: 24px;
+        height: 2px;
+        background: var(--orange);
+      }
+      h2.s-title {
+        font-family: "Fraunces", serif;
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.025em;
+        margin-bottom: 1rem;
+      }
+      .s-lead {
+        font-size: 1.05rem;
+        color: var(--ink2);
+        max-width: 600px;
+        line-height: 1.7;
+        margin-bottom: 3rem;
+      }
+      hr.div {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 0;
+      }
+
+      /* GIT VS GITHUB */
+      .vs-wrap {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 1.5rem;
+        align-items: start;
+      }
+      @media (max-width: 700px) {
+        .vs-wrap {
+          grid-template-columns: 1fr;
+        }
+      }
+      .vs-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        overflow: hidden;
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s;
+      }
+      .vs-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+      }
+      .vs-head {
+        padding: 2rem 2rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .vs-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .vs-card h3 {
+        font-family: "Fraunces", serif;
+        font-size: 2rem;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .vs-card.g1 .vs-head {
+        background: linear-gradient(135deg, #fef9c3, #fefce8);
+      }
+      .vs-card.g1 h3 {
+        color: var(--yellow);
+      }
+      .vs-card.g2 .vs-head {
+        background: linear-gradient(135deg, #dbeafe, #eff6ff);
+      }
+      .vs-card.g2 h3 {
+        color: var(--blue);
+      }
+      .vs-body {
+        padding: 1.75rem 2rem;
+      }
+      .vs-tagline {
+        font-size: 0.92rem;
+        color: var(--ink2);
+        margin-bottom: 1.25rem;
+        font-weight: 500;
+        font-style: italic;
+      }
+      .vs-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+      .vs-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        font-size: 0.9rem;
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      .vs-list li::before {
+        content: "▸";
+        flex-shrink: 0;
+        margin-top: 0.05rem;
+      }
+      .vs-card.g1 .vs-list li::before {
+        color: var(--yellow);
+      }
+      .vs-card.g2 .vs-list li::before {
+        color: var(--blue);
+      }
+      .vs-mid {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-top: 3rem;
+      }
+      .vs-badge {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--ink);
+        color: #fff;
+        font-family: "Fraunces", serif;
+        font-size: 1.1rem;
+        font-weight: 900;
+        font-style: italic;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      }
+      .analogy {
+        margin-top: 2rem;
+        background: linear-gradient(135deg, var(--orange), #c2410c);
+        border-radius: var(--r);
+        padding: 1.75rem 2rem;
+        color: #fff;
+      }
+      .analogy-lbl {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        opacity: 0.7;
+        margin-bottom: 0.4rem;
+      }
+      .analogy p {
+        font-size: 1rem;
+        line-height: 1.65;
+        font-weight: 500;
+      }
+      .analogy strong {
+        font-weight: 800;
+      }
+
+      /* COMMANDS */
+      .cmd-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+      }
+      .cmd-tab {
+        padding: 0.5rem 1.1rem;
+        border-radius: 100px;
+        border: 1.5px solid var(--border);
+        background: transparent;
+        font-family: "Cabinet Grotesk", sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink2);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .cmd-tab:hover {
+        border-color: var(--orange);
+        color: var(--orange);
+      }
+      .cmd-tab.active {
+        background: var(--orange);
+        border-color: var(--orange);
+        color: #fff;
+      }
+      .cmd-panel {
+        display: none;
+      }
+      .cmd-panel.active {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 0.85rem;
+      }
+      .cmd-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 1.25rem;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s,
+          transform 0.2s;
+      }
+      .cmd-card:hover {
+        border-color: var(--orange);
+        box-shadow: 0 4px 20px rgba(232, 93, 47, 0.1);
+        transform: translateY(-2px);
+      }
+      .cmd-code {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.83rem;
+        font-weight: 500;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.5rem 0.75rem;
+        color: var(--orange);
+        margin-bottom: 0.65rem;
+        word-break: break-all;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .cpy {
+        font-size: 0.65rem;
+        color: var(--ink3);
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-family: inherit;
+        transition: color 0.2s;
+        flex-shrink: 0;
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+      }
+      .cpy:hover {
+        color: var(--orange);
+        background: var(--bg2);
+      }
+      .cmd-desc {
+        font-size: 0.85rem;
+        color: var(--ink2);
+        line-height: 1.55;
+      }
+      .cmd-tip {
+        font-size: 0.75rem;
+        color: var(--green);
+        font-family: "Geist Mono", monospace;
+        margin-top: 0.4rem;
+        display: none;
+      }
+      .cmd-card:hover .cmd-tip {
+        display: block;
+      }
+
+      /* WORKFLOW */
+      .wf-wrap {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 3rem 2rem;
+        overflow: hidden;
+      }
+      .wf-vis {
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        gap: 0;
+        flex-wrap: nowrap;
+        margin-bottom: 2.5rem;
+      }
+      .wf-zone {
+        flex: 1;
+        min-width: 130px;
+        max-width: 200px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        text-align: center;
+      }
+      .wf-box {
+        width: 100%;
+        padding: 1.25rem 0.5rem;
+        border-radius: 12px;
+        border: 2px solid;
+        font-weight: 800;
+        font-size: 0.9rem;
+        position: relative;
+      }
+      .wf-box::after {
+        content: attr(data-f);
+        display: block;
+        font-size: 0.68rem;
+        font-family: "Geist Mono", monospace;
+        font-weight: 400;
+        margin-top: 0.3rem;
+        opacity: 0.7;
+      }
+      .ww {
+        background: #fef9c3;
+        border-color: #ca8a04;
+        color: #92400e;
+      }
+      .ws {
+        background: #fee2e2;
+        border-color: #dc2626;
+        color: #991b1b;
+      }
+      .wl {
+        background: #dcfce7;
+        border-color: #16a34a;
+        color: #14532d;
+      }
+      .wr {
+        background: #dbeafe;
+        border-color: #2563eb;
+        color: #1e3a8a;
+      }
+      .wf-lbl {
+        font-size: 0.75rem;
+        color: var(--ink3);
+        font-family: "Geist Mono", monospace;
+      }
+      .wf-arr {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 0.25rem;
+        gap: 0.3rem;
+        padding-top: 1rem;
+      }
+      .wf-cmd {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.68rem;
+        color: var(--orange);
+        font-weight: 600;
+        white-space: nowrap;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+      }
+      .wf-cmd.bk {
+        color: var(--blue2);
+      }
+      .wf-ln {
+        width: 2px;
+        height: 30px;
+        background: linear-gradient(to bottom, var(--orange), var(--border));
+      }
+      .wf-ln.bk {
+        background: linear-gradient(to bottom, var(--border), var(--blue2));
+      }
+      .wf-detail {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        border-top: 1px solid var(--border);
+        padding-top: 2rem;
+      }
+      @media (max-width: 700px) {
+        .wf-detail {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .wz {
+        padding: 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+      .wz h4 {
+        font-size: 0.82rem;
+        font-weight: 800;
+        margin-bottom: 0.3rem;
+      }
+      .wz p {
+        font-size: 0.78rem;
+        color: var(--ink2);
+        line-height: 1.55;
+      }
+      .wz1 {
+        background: #fef9c3;
+      }
+      .wz2 {
+        background: #fee2e2;
+      }
+      .wz3 {
+        background: #dcfce7;
+      }
+      .wz4 {
+        background: #dbeafe;
+      }
+
+      /* BRANCHING */
+      .br-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        align-items: start;
+      }
+      @media (max-width: 700px) {
+        .br-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      .br-vis {
+        background: var(--ink);
+        border-radius: var(--r);
+        padding: 2rem;
+        color: #fff;
+        font-family: "Geist Mono", monospace;
+        position: sticky;
+        top: 6rem;
+      }
+      .br-vis-title {
+        font-size: 0.7rem;
+        color: rgba(255, 255, 255, 0.4);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+      }
+      .br-row {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin-bottom: 0.5rem;
+      }
+      .brn {
+        font-size: 0.7rem;
+        width: 80px;
+        flex-shrink: 0;
+      }
+      .brd {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 2;
+      }
+      .brl {
+        height: 2px;
+        flex: 1;
+        opacity: 0.3;
+      }
+      .main .brd {
+        border-color: #22c55e;
+        background: #22c55e;
+      }
+      .main .brl {
+        background: #22c55e;
+      }
+      .main .brn {
+        color: #22c55e;
+      }
+      .feat .brd {
+        border-color: #f97316;
+        background: #f97316;
+      }
+      .feat .brl {
+        background: #f97316;
+      }
+      .feat .brn {
+        color: #f97316;
+      }
+      .hotf .brd {
+        border-color: #a78bfa;
+        background: #a78bfa;
+      }
+      .hotf .brl {
+        background: #a78bfa;
+      }
+      .hotf .brn {
+        color: #a78bfa;
+      }
+      .brc-lbl {
+        font-size: 0.65rem;
+        color: rgba(255, 255, 255, 0.3);
+        margin-left: 6px;
+        white-space: nowrap;
+      }
+      .brc-tag {
+        font-size: 0.62rem;
+        color: #22c55e;
+        background: rgba(34, 197, 94, 0.15);
+        padding: 0.1rem 0.4rem;
+        border-radius: 20px;
+        margin-left: 6px;
+      }
+      .br-sp {
+        height: 10px;
+      }
+      .br-in {
+        margin-left: 92px;
+      }
+      .brc-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .brc-item {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 1.25rem 1.5rem;
+        border-left: 4px solid var(--border);
+        transition:
+          border-left-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .brc-item:hover {
+        border-left-color: var(--orange);
+        box-shadow: 0 4px 20px rgba(232, 93, 47, 0.08);
+      }
+      .brc-item h4 {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--orange);
+        margin-bottom: 0.4rem;
+      }
+      .brc-item p {
+        font-size: 0.88rem;
+        color: var(--ink2);
+        line-height: 1.6;
+      }
+      .brc-item .bc-cmd {
+        margin-top: 0.6rem;
+        font-family: "Geist Mono", monospace;
+        font-size: 0.78rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        padding: 0.35rem 0.6rem;
+        border-radius: 5px;
+        color: var(--ink);
+        display: inline-block;
+      }
+
+      /* FORK */
+      .fk-vis {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 1.5rem;
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+      }
+      @media (max-width: 650px) {
+        .fk-vis {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+      }
+      .fk-repo {
+        border-radius: var(--r);
+        padding: 1.5rem;
+        border: 2px solid var(--border);
+      }
+      .fk-orig {
+        background: linear-gradient(135deg, #dbeafe, #eff6ff);
+        border-color: #93c5fd;
+      }
+      .fk-mine {
+        background: linear-gradient(135deg, #dcfce7, #f0fdf4);
+        border-color: #86efac;
+      }
+      .fk-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+      }
+      .fk-owner {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--ink3);
+        margin-bottom: 0.25rem;
+      }
+      .fk-name {
+        font-weight: 800;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+      }
+      .fk-tag {
+        display: inline-block;
+        font-family: "Geist Mono", monospace;
+        font-size: 0.65rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+      }
+      .fk-orig .fk-tag {
+        background: #bfdbfe;
+        color: #1e40af;
+      }
+      .fk-mine .fk-tag {
+        background: #bbf7d0;
+        color: #14532d;
+      }
+      .fk-mid {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .fk-mid-lbl {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--orange);
+        font-weight: 600;
+        text-align: center;
+      }
+      .fk-flow {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      @media (max-width: 600px) {
+        .fk-flow {
+          grid-template-columns: 1fr;
+        }
+      }
+      .fk-step {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 1.25rem 1.5rem;
+      }
+      .fk-num {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.68rem;
+        color: var(--orange);
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+      }
+      .fk-step h4 {
+        font-weight: 800;
+        font-size: 0.95rem;
+        margin-bottom: 0.35rem;
+      }
+      .fk-step p {
+        font-size: 0.84rem;
+        color: var(--ink2);
+        line-height: 1.55;
+        margin-bottom: 0.6rem;
+      }
+      .fk-cmd {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.78rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        padding: 0.4rem 0.6rem;
+        border-radius: 5px;
+        color: var(--orange);
+        display: block;
+        word-break: break-all;
+      }
+
+      /* MISTAKES */
+      .mk-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        background: var(--border);
+        border-radius: var(--r);
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+      .mk {
+        background: var(--card);
+        padding: 1.5rem 2rem;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 1.25rem;
+        align-items: start;
+        transition: background 0.2s;
+        cursor: default;
+      }
+      .mk:hover {
+        background: var(--bg);
+      }
+      .mk-num {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--orange);
+        font-weight: 600;
+        padding-top: 0.15rem;
+        min-width: 2rem;
+      }
+      .mk-title {
+        font-weight: 800;
+        font-size: 0.95rem;
+        margin-bottom: 0.3rem;
+      }
+      .mk-desc {
+        font-size: 0.85rem;
+        color: var(--ink2);
+        line-height: 1.55;
+        margin-bottom: 0.75rem;
+      }
+      .mk-fix-lbl {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--green);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 0.25rem;
+      }
+      .mk-fix {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.8rem;
+        background: #dcfce7;
+        border: 1px solid #86efac;
+        color: #14532d;
+        padding: 0.4rem 0.75rem;
+        border-radius: 6px;
+        display: inline-block;
+        word-break: break-all;
+      }
+      .mk-icon {
+        font-size: 1.5rem;
+        padding-top: 0.1rem;
+      }
+      mono {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.85em;
+        background: var(--bg2);
+        padding: 0.1rem 0.35rem;
+        border-radius: 3px;
+      }
+
+      /* GLOSSARY */
+      .gl-search-wrap {
+        margin-bottom: 1.5rem;
+        position: relative;
+      }
+      .gl-search {
+        width: 100%;
+        padding: 0.85rem 1.25rem 0.85rem 3rem;
+        border: 1.5px solid var(--border);
+        border-radius: 100px;
+        background: var(--card);
+        font-family: "Cabinet Grotesk", sans-serif;
+        font-size: 0.95rem;
+        color: var(--ink);
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .gl-search:focus {
+        border-color: var(--orange);
+        box-shadow: 0 0 0 3px rgba(232, 93, 47, 0.12);
+      }
+      .gl-ico {
+        position: absolute;
+        left: 1.1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1rem;
+        pointer-events: none;
+      }
+      .gl-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 0.75rem;
+      }
+      .gl-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 1.1rem 1.25rem;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+      .gl-card:hover {
+        border-color: var(--orange);
+        transform: translateY(-2px);
+      }
+      .gl-card.hidden {
+        display: none;
+      }
+      .g-term {
+        font-family: "Geist Mono", monospace;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--orange);
+        margin-bottom: 0.35rem;
+      }
+      .g-def {
+        font-size: 0.85rem;
+        color: var(--ink2);
+        line-height: 1.55;
+      }
+
+      /* FOOTER */
+      footer {
+        border-top: 1px solid var(--border);
+        background: var(--ink);
+        color: #fff;
+        padding: 4rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      footer::before {
+        content: "git push origin main";
+        position: absolute;
+        bottom: -1.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: "Geist Mono", monospace;
+        font-size: 8rem;
+        font-weight: 900;
+        white-space: nowrap;
+        opacity: 0.04;
+        pointer-events: none;
+      }
+      .ft-title {
+        font-family: "Fraunces", serif;
+        font-size: 2.5rem;
+        font-weight: 900;
+        font-style: italic;
+        margin-bottom: 0.75rem;
+      }
+      .ft-sub {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.9rem;
+        line-height: 1.7;
+      }
+      .ft-made {
+        margin-top: 2rem;
+        font-family: "Geist Mono", monospace;
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.25);
+      }
+
+      /* ANIMATIONS */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeDown {
+        from {
+          opacity: 0;
+          transform: translateY(-12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.6s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: none;
+      }
+
+      @media (max-width: 768px) {
+        nav {
+          position: fixed;
+          bottom: 1rem;
+          top: auto;
+          left: 1rem;
+          right: 1rem;
+          transform: none;
+          border-radius: 100px;
+          justify-content: center;
+          overflow-x: auto;
+        }
+        nav a {
+          font-size: 0.7rem;
+          padding: 0.35rem 0.65rem;
+        }
+        .nav-dot {
+          display: none;
+        }
+        .fc {
+          display: none;
+        }
+        .wf-vis {
+          flex-direction: column;
+          align-items: center;
+        }
+        .wf-zone {
+          max-width: 100%;
+          width: 100%;
+        }
+        .wf-arr {
+          flex-direction: row;
+          width: 100%;
+          justify-content: center;
+        }
+        .wf-ln {
+          height: 2px;
+          width: 30px;
+        }
+        .vs-mid {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cursor" id="cursor"></div>
+
+    <nav>
+      <a href="#hero" class="active">Home</a>
+      <div class="nav-dot"></div>
+      <a href="#s1">Git vs GitHub</a>
+      <div class="nav-dot"></div>
+      <a href="#s2">Commands</a>
+      <div class="nav-dot"></div>
+      <a href="#s3">Workflow</a>
+      <div class="nav-dot"></div>
+      <a href="#s4">Branching</a>
+      <div class="nav-dot"></div>
+      <a href="#s5">Fork & Clone</a>
+      <div class="nav-dot"></div>
+      <a href="#s6">Mistakes</a>
+      <div class="nav-dot"></div>
+      <a href="#s7">Glossary</a>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero" id="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-grid-bg"></div>
+      <div class="hero-floats" aria-hidden="true">
+        <div class="fc fc1">
+          <span class="fc-hash">a3f92c1</span> feat: add dark mode
+        </div>
+        <div class="fc fc2">
+          <span class="fc-hash">89bcd44</span> fix: resolve merge conflict
+        </div>
+        <div class="fc fc3">
+          <span class="fc-hash">c71e8a3</span> init: first commit 🎉
+        </div>
+        <div class="fc fc4">
+          <span class="fc-hash">d04f1b7</span> refactor: clean up auth
+        </div>
+      </div>
+      <div class="hero-inner">
+        <div class="hero-badge">
+          <span class="badge-dot"></span> Developer Reference
+        </div>
+        <h1>Learn Git &<br /><span class="italic">GitHub visually.</span></h1>
+        <p class="hero-sub">
+          Not another wall of commands. This guide shows you
+          <em>how Git thinks</em> — with visuals, real analogies, and zero
+          filler — so it actually sticks.
+        </p>
+        <div class="hero-cta">
+          <a href="#s1" class="btn-p">Start Learning →</a>
+          <a href="#s7" class="btn-s">Quick Reference</a>
+        </div>
+      </div>
+    </div>
+
+    <hr class="div" />
+
+    <!-- 01 GIT VS GITHUB -->
+    <section id="s1">
+      <div class="s-tag">01 — The Foundation</div>
+      <h2 class="s-title">Git ≠ GitHub.<br />Here's why it matters.</h2>
+      <p class="s-lead">
+        Everyone mixes these up at first. Once you see the difference, version
+        control actually starts making sense.
+      </p>
+      <div class="vs-wrap reveal">
+        <div class="vs-card g1">
+          <div class="vs-head">
+            <div class="vs-icon">🗂️</div>
+            <h3>Git</h3>
+          </div>
+          <div class="vs-body">
+            <p class="vs-tagline">"The engine. Lives on your machine."</p>
+            <ul class="vs-list">
+              <li>Installed locally — works completely offline</li>
+              <li>Tracks every change to every file over time</li>
+              <li>Lets you rewind to any point in history</li>
+              <li>Command line tool: just type <mono>git</mono></li>
+              <li>Created by Linus Torvalds in 2005 to manage Linux</li>
+              <li>No account needed. No UI. Pure tool.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="vs-mid"><div class="vs-badge">vs</div></div>
+        <div class="vs-card g2">
+          <div class="vs-head">
+            <div class="vs-icon">☁️</div>
+            <h3>GitHub</h3>
+          </div>
+          <div class="vs-body">
+            <p class="vs-tagline">
+              "The garage. Where others can see the car."
+            </p>
+            <ul class="vs-list">
+              <li>A website that hosts your Git repos in the cloud</li>
+              <li>Teams collaborate through Pull Requests</li>
+              <li>Adds Issues, Actions, Pages, and Discussions on top</li>
+              <li>Requires an account at github.com</li>
+              <li>Owned by Microsoft since 2018</li>
+              <li>GitLab and Bitbucket do the same — all use Git underneath</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="analogy reveal">
+        <div class="analogy-lbl">💡 Real Talk</div>
+        <p>
+          Git is like your phone's <strong>local storage</strong> — saves
+          everything on your device. GitHub is like
+          <strong>Google Photos</strong> — backs it up online so others can see
+          it and you can access it anywhere. You can use Git without GitHub. You
+          can't use GitHub without Git.
+        </p>
+      </div>
+    </section>
+
+    <hr class="div" />
+
+    <!-- 02 COMMANDS -->
+    <section id="s2">
+      <div class="s-tag">02 — The Toolkit</div>
+      <h2 class="s-title">Commands you'll<br />actually use.</h2>
+      <p class="s-lead">
+        Filtered by what you need in the moment. Hover a card to see a pro tip.
+        Click copy to grab it.
+      </p>
+      <div class="cmd-tabs">
+        <button class="cmd-tab active" onclick="switchTab('setup', this)">
+          ⚙️ Setup
+        </button>
+        <button class="cmd-tab" onclick="switchTab('stage', this)">
+          📦 Stage & Commit
+        </button>
+        <button class="cmd-tab" onclick="switchTab('remote', this)">
+          🌐 Remote
+        </button>
+        <button class="cmd-tab" onclick="switchTab('branch', this)">
+          🌿 Branch
+        </button>
+        <button class="cmd-tab" onclick="switchTab('history', this)">
+          🔍 History
+        </button>
+        <button class="cmd-tab" onclick="switchTab('undo', this)">
+          ↩️ Undo
+        </button>
+      </div>
+      <div class="cmd-panel active" id="panel-setup">
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git init</span
+            ><button class="cpy" onclick="cpy(this, 'git init')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Start tracking a folder. Creates the hidden
+            <mono>.git</mono> directory where all history lives.
+          </div>
+          <div class="cmd-tip">
+            💡 Run this once per project. Only ever needed at the very start.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git config --global user.name "You"</span
+            ><button
+              class="cpy"
+              onclick="cpy(this, 'git config --global user.name')"
+            >
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Set your name globally — gets stamped on every commit you make.
+          </div>
+          <div class="cmd-tip">
+            💡 Use --local instead of --global to set it per-project only.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git config --global user.email "e@mail"</span
+            ><button
+              class="cpy"
+              onclick="cpy(this, 'git config --global user.email')"
+            >
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Set your email globally. Needs to match your GitHub email to link
+            commits to your profile.
+          </div>
+          <div class="cmd-tip">
+            💡 GitHub uses this to connect commits to your account and show your
+            contribution graph.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git clone &lt;url&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git clone')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Download an existing repo to your machine. Sets up
+            <mono>origin</mono> remote automatically.
+          </div>
+          <div class="cmd-tip">
+            💡 Add a folder name at the end to clone into a custom folder: git
+            clone &lt;url&gt; my-folder
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git status</span
+            ><button class="cpy" onclick="cpy(this, 'git status')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Your best friend. Shows what's changed, what's staged, and what Git
+            hasn't seen yet.
+          </div>
+          <div class="cmd-tip">
+            💡 Run this constantly. It tells you what to do next and prevents
+            most mistakes.
+          </div>
+        </div>
+      </div>
+      <div class="cmd-panel" id="panel-stage">
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git add &lt;file&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git add')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Stage one specific file. Tells Git: include this in the next
+            snapshot.
+          </div>
+          <div class="cmd-tip">
+            💡 Use this when you want to commit only part of your changes, not
+            everything at once.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git add .</span
+            ><button class="cpy" onclick="cpy(this, 'git add .')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Stage everything changed in the current folder. Fast but broad —
+            know what you're adding.
+          </div>
+          <div class="cmd-tip">
+            💡 Always run git status first so you know exactly what you're
+            staging.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git commit -m "message"</span
+            ><button class="cpy" onclick="cpy(this, 'git commit -m')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Take the snapshot. Write <em>why</em> you made the change — the diff
+            already shows <em>what</em> changed.
+          </div>
+          <div class="cmd-tip">
+            💡 Good format: "feat: add login form" / "fix: null error on submit"
+            (Conventional Commits style)
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git diff</span
+            ><button class="cpy" onclick="cpy(this, 'git diff')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            See unstaged changes line by line. Red = removed, Green = added.
+          </div>
+          <div class="cmd-tip">
+            💡 git diff --staged shows changes already added but not yet
+            committed.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git commit --amend</span
+            ><button class="cpy" onclick="cpy(this, 'git commit --amend')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Edit the last commit — message or files included. Only safe before
+            pushing.
+          </div>
+          <div class="cmd-tip">
+            💡 Add --no-edit to amend the files without touching the commit
+            message.
+          </div>
+        </div>
+      </div>
+      <div class="cmd-panel" id="panel-remote">
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git remote add origin &lt;url&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git remote add origin')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Connect your local repo to GitHub. <mono>origin</mono> is just a
+            nickname for the URL.
+          </div>
+          <div class="cmd-tip">
+            💡 You can have multiple remotes — e.g. "origin" (your fork) +
+            "upstream" (original repo).
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git push origin main</span
+            ><button class="cpy" onclick="cpy(this, 'git push origin main')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Upload your commits to the remote. Swap main for whatever branch
+            you're on.
+          </div>
+          <div class="cmd-tip">
+            💡 First time? Use -u flag: git push -u origin main. Then you can
+            just git push forever after.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git pull</span
+            ><button class="cpy" onclick="cpy(this, 'git pull')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Fetch remote changes and merge them into your current branch. Two
+            steps in one.
+          </div>
+          <div class="cmd-tip">
+            💡 git pull --rebase is cleaner — replays your commits on top
+            instead of creating a merge commit.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git fetch</span
+            ><button class="cpy" onclick="cpy(this, 'git fetch')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Download remote changes without merging. Review before you
+            integrate.
+          </div>
+          <div class="cmd-tip">
+            💡 Safe way to check what changed remotely. Follow with git merge or
+            git rebase when ready.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git remote -v</span
+            ><button class="cpy" onclick="cpy(this, 'git remote -v')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            List all remote connections and their URLs.
+          </div>
+          <div class="cmd-tip">
+            💡 Useful for checking if you're pushing to the right place,
+            especially after forking.
+          </div>
+        </div>
+      </div>
+      <div class="cmd-panel" id="panel-branch">
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git branch</span
+            ><button class="cpy" onclick="cpy(this, 'git branch')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            List all local branches. The <mono>*</mono> marks where you
+            currently are.
+          </div>
+          <div class="cmd-tip">💡 git branch -a shows remote branches too.</div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git checkout -b &lt;name&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git checkout -b')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Create a new branch AND switch to it in one move. You'll do this at
+            the start of every feature.
+          </div>
+          <div class="cmd-tip">
+            💡 Modern alternative: git switch -c &lt;name&gt; — same result,
+            clearer intention.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git checkout &lt;branch&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git checkout')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Switch to an existing branch. Your whole working directory updates
+            to match.
+          </div>
+          <div class="cmd-tip">
+            💡 Stash or commit changes first — Git warns you if switching would
+            overwrite your work.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git merge &lt;branch&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git merge')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Bring another branch's changes into your current one. Creates a
+            merge commit if histories diverged.
+          </div>
+          <div class="cmd-tip">
+            💡 Switch to your target branch first, then merge. e.g. checkout
+            main → merge feature.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git branch -d &lt;name&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git branch -d')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Delete a branch. Git blocks it if there are unmerged changes (use -D
+            to force).
+          </div>
+          <div class="cmd-tip">
+            💡 Clean up branches after merging PRs. Keeps your repo from getting
+            cluttered.
+          </div>
+        </div>
+      </div>
+      <div class="cmd-panel" id="panel-history">
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git log --oneline --graph</span
+            ><button
+              class="cpy"
+              onclick="cpy(this, 'git log --oneline --graph')"
+            >
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Compact visual commit history — shows branching and merging directly
+            in the terminal.
+          </div>
+          <div class="cmd-tip">
+            💡 Add --all to see all branches, not just the current one.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git show &lt;hash&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git show')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Inspect a specific commit — who made it, when, and exactly what
+            changed.
+          </div>
+          <div class="cmd-tip">
+            💡 You only need the first 7 characters of the hash. Git figures out
+            the rest.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git stash</span
+            ><button class="cpy" onclick="cpy(this, 'git stash')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Pocket your uncommitted changes temporarily. Switch tasks without
+            losing anything.
+          </div>
+          <div class="cmd-tip">
+            💡 git stash pop brings them back. git stash list shows everything
+            shelved.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git blame &lt;file&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git blame')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            See who last touched each line and when. More for context than for
+            blame.
+          </div>
+          <div class="cmd-tip">
+            💡 Useful for understanding why something was written a certain way.
+            Not for pointing fingers.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git reflog</span
+            ><button class="cpy" onclick="cpy(this, 'git reflog')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Git's secret recovery tool. Shows every place HEAD has been — even
+            deleted branches.
+          </div>
+          <div class="cmd-tip">
+            💡 Lost a commit? This is your first stop. Find the SHA and checkout
+            to recover it.
+          </div>
+        </div>
+      </div>
+      <div class="cmd-panel" id="panel-undo">
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git reset --soft HEAD~1</span
+            ><button class="cpy" onclick="cpy(this, 'git reset --soft HEAD~1')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Undo the last commit but keep all changes staged. Safest undo —
+            nothing is lost.
+          </div>
+          <div class="cmd-tip">
+            💡 The move when you committed too soon or with the wrong message.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git reset --hard HEAD~1</span
+            ><button class="cpy" onclick="cpy(this, 'git reset --hard HEAD~1')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Undo the last commit AND wipe all changes. Nuclear option. Nearly
+            impossible to undo.
+          </div>
+          <div class="cmd-tip">
+            💡 Only if you're absolutely certain you want to erase everything.
+            Seriously think twice.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git revert &lt;hash&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git revert')">copy</button>
+          </div>
+          <div class="cmd-desc">
+            Create a new commit that undoes a previous one. Safe for shared
+            branches — no history rewrite.
+          </div>
+          <div class="cmd-tip">
+            💡 Use this instead of reset when you've already pushed. Safe to
+            push the result.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git restore &lt;file&gt;</span
+            ><button class="cpy" onclick="cpy(this, 'git restore')">
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Discard unstaged changes in a file. Reverts it to the last committed
+            state.
+          </div>
+          <div class="cmd-tip">
+            💡 Use git restore --staged &lt;file&gt; to unstage a file without
+            discarding changes.
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-code">
+            <span>git commit --amend --no-edit</span
+            ><button
+              class="cpy"
+              onclick="cpy(this, 'git commit --amend --no-edit')"
+            >
+              copy
+            </button>
+          </div>
+          <div class="cmd-desc">
+            Add forgotten files to the last commit without changing the message.
+            Before pushing only.
+          </div>
+          <div class="cmd-tip">
+            💡 Forgot a file? git add it, then run this. Cleaner than an "oops"
+            commit.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div" />
+
+    <!-- 03 WORKFLOW -->
+    <section id="s3">
+      <div class="s-tag">03 — Mental Model</div>
+      <h2 class="s-title">The 4 zones.<br />Everything lives somewhere.</h2>
+      <p class="s-lead">
+        Most Git confusion is a location problem. Once you know which zone your
+        files are in, every command makes immediate sense.
+      </p>
+      <div class="wf-wrap reveal">
+        <div class="wf-vis">
+          <div class="wf-zone">
+            <div class="wf-box ww" data-f="your edited files">
+              Working Directory
+            </div>
+            <div class="wf-lbl">you edit here</div>
+          </div>
+          <div class="wf-arr">
+            <div class="wf-cmd">git add</div>
+            <div class="wf-ln"></div>
+            <div style="font-size: 0.9rem">↓</div>
+          </div>
+          <div class="wf-zone">
+            <div class="wf-box ws" data-f="ready to snapshot">Staging Area</div>
+            <div class="wf-lbl">curate your commit</div>
+          </div>
+          <div class="wf-arr">
+            <div class="wf-cmd">git commit</div>
+            <div class="wf-ln"></div>
+            <div style="font-size: 0.9rem">↓</div>
+          </div>
+          <div class="wf-zone">
+            <div class="wf-box wl" data-f="full history">Local Repo</div>
+            <div class="wf-lbl">your machine</div>
+          </div>
+          <div class="wf-arr">
+            <div class="wf-cmd">git push</div>
+            <div class="wf-ln"></div>
+            <div class="wf-cmd bk">git pull ↑</div>
+          </div>
+          <div class="wf-zone">
+            <div class="wf-box wr" data-f="github.com">Remote Repo</div>
+            <div class="wf-lbl">the cloud</div>
+          </div>
+        </div>
+        <div class="wf-detail">
+          <div class="wz wz1">
+            <h4>📝 Working Directory</h4>
+            <p>
+              The actual files you see in your folder. Edit freely — Git isn't
+              tracking yet. Run <mono>git status</mono> to see what changed.
+            </p>
+          </div>
+          <div class="wz wz2">
+            <h4>📦 Staging Area</h4>
+            <p>
+              A prep zone for your next commit. You choose exactly what goes in
+              — stage one file, leave another out. It's like a shopping cart
+              before checkout.
+            </p>
+          </div>
+          <div class="wz wz3">
+            <h4>💾 Local Repo</h4>
+            <p>
+              The full commit history on your machine inside <mono>.git</mono>.
+              Works offline. Every commit here is permanent until you explicitly
+              remove it.
+            </p>
+          </div>
+          <div class="wz wz4">
+            <h4>☁️ Remote Repo</h4>
+            <p>
+              Your repo on GitHub. Push to share. Pull to get others' work. This
+              is the team's shared "source of truth."
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div" />
+
+    <!-- 04 BRANCHING -->
+    <section id="s4">
+      <div class="s-tag">04 — Parallel Universes</div>
+      <h2 class="s-title">Branches let you<br />work without fear.</h2>
+      <p class="s-lead">
+        A branch is just a pointer to a commit — that's literally it. Creating
+        one is instant. It means you can break things, experiment, and throw
+        away work without touching main.
+      </p>
+      <div class="br-layout">
+        <div class="br-vis reveal">
+          <div class="br-vis-title">// branch graph</div>
+          <div class="br-row main">
+            <div class="brn">main</div>
+            <div class="brd"></div>
+            <div class="brl" style="width: 20px"></div>
+            <div class="brd"></div>
+            <div class="brl" style="width: 80px"></div>
+            <div
+              class="brd"
+              style="
+                border-color: rgba(34, 197, 94, 0.3);
+                background: transparent;
+              "
+            ></div>
+            <div class="brl" style="width: 20px"></div>
+            <div
+              class="brd"
+              style="
+                border-color: rgba(34, 197, 94, 0.3);
+                background: transparent;
+              "
+            ></div>
+            <div class="brl" style="width: 20px"></div>
+            <div class="brd"></div>
+            <span class="brc-tag">← merge</span>
+          </div>
+          <div class="br-sp"></div>
+          <div class="br-row feat br-in">
+            <div class="brn">feature/auth</div>
+            <div class="brd"></div>
+            <div class="brl" style="width: 20px"></div>
+            <div class="brd"></div>
+            <div class="brl" style="width: 20px"></div>
+            <div class="brd"></div>
+            <span class="brc-lbl">add login, signup, tests</span>
+          </div>
+          <div class="br-sp"></div>
+          <div class="br-sp"></div>
+          <div class="br-row hotf">
+            <div class="brn">hotfix/null</div>
+            <div class="brd"></div>
+            <div class="brl" style="width: 20px"></div>
+            <div class="brd"></div>
+            <span class="brc-lbl">patch crash → merged</span>
+            <span
+              class="brc-tag"
+              style="color: #a78bfa; background: rgba(167, 139, 250, 0.15)"
+              >✓</span
+            >
+          </div>
+          <div
+            style="
+              margin-top: 2rem;
+              padding-top: 1.5rem;
+              border-top: 1px solid rgba(255, 255, 255, 0.1);
+            "
+          >
+            <div
+              style="
+                font-size: 0.7rem;
+                color: rgba(255, 255, 255, 0.4);
+                margin-bottom: 0.75rem;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+              "
+            >
+              Branch naming conventions
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem">
+              <span
+                style="
+                  font-size: 0.7rem;
+                  background: rgba(249, 115, 22, 0.15);
+                  color: #f97316;
+                  padding: 0.2rem 0.5rem;
+                  border-radius: 4px;
+                  font-family: &quot;Geist Mono&quot;, monospace;
+                "
+                >feature/name</span
+              >
+              <span
+                style="
+                  font-size: 0.7rem;
+                  background: rgba(167, 139, 250, 0.15);
+                  color: #a78bfa;
+                  padding: 0.2rem 0.5rem;
+                  border-radius: 4px;
+                  font-family: &quot;Geist Mono&quot;, monospace;
+                "
+                >fix/bug-desc</span
+              >
+              <span
+                style="
+                  font-size: 0.7rem;
+                  background: rgba(34, 197, 94, 0.15);
+                  color: #22c55e;
+                  padding: 0.2rem 0.5rem;
+                  border-radius: 4px;
+                  font-family: &quot;Geist Mono&quot;, monospace;
+                "
+                >hotfix/issue</span
+              >
+              <span
+                style="
+                  font-size: 0.7rem;
+                  background: rgba(96, 165, 250, 0.15);
+                  color: #60a5fa;
+                  padding: 0.2rem 0.5rem;
+                  border-radius: 4px;
+                  font-family: &quot;Geist Mono&quot;, monospace;
+                "
+                >release/v2</span
+              >
+              <span
+                style="
+                  font-size: 0.7rem;
+                  background: rgba(251, 191, 36, 0.15);
+                  color: #fbbf24;
+                  padding: 0.2rem 0.5rem;
+                  border-radius: 4px;
+                  font-family: &quot;Geist Mono&quot;, monospace;
+                "
+                >chore/cleanup</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="brc-list">
+          <div class="brc-item reveal">
+            <h4>git checkout -b &lt;name&gt;</h4>
+            <p>
+              Creates a new branch and switches to it. Your branch starts as an
+              exact copy of where you currently are — a parallel universe of
+              your code from this moment.
+            </p>
+            <span class="bc-cmd">git checkout -b feature/dark-mode</span>
+          </div>
+          <div class="brc-item reveal">
+            <h4>git merge</h4>
+            <p>
+              Brings another branch's commits into your current one. If no
+              conflicts, Git does it silently. If two branches touched the same
+              line, Git marks the conflict and waits for you to resolve it
+              manually.
+            </p>
+            <span class="bc-cmd"
+              >git checkout main → git merge feature/dark-mode</span
+            >
+          </div>
+          <div class="brc-item reveal">
+            <h4>git rebase</h4>
+            <p>
+              Instead of merging, it picks up your commits and replants them on
+              top of the target branch. You get a clean, straight-line history.
+              Great for local feature branches — avoid on shared ones since it
+              rewrites history.
+            </p>
+            <span class="bc-cmd">git rebase main</span>
+          </div>
+          <div class="brc-item reveal">
+            <h4>Pull Request (PR)</h4>
+            <p>
+              This is GitHub's thing, not Git's. A PR is a proposal: "here's my
+              branch — review it, discuss it, then merge it." Teams use PRs to
+              catch bugs before they hit main. You write a description, others
+              leave comments, and when approved — it merges.
+            </p>
+          </div>
+          <div class="brc-item reveal">
+            <h4>Merge Conflicts</h4>
+            <p>
+              When two branches edited the same line, Git can't decide which
+              version wins. It marks the file with
+              <mono>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</mono>, <mono>=======</mono>,
+              and <mono>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</mono>. Open the file, keep
+              what you want, delete all the markers, then commit. That's it.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div" />
+
+    <!-- 05 FORK & CLONE -->
+    <section id="s5">
+      <div class="s-tag">05 — Open Source Ready</div>
+      <h2 class="s-title">Fork vs Clone.<br />Both copy. Different job.</h2>
+      <p class="s-lead">
+        You'll almost always do both — fork on GitHub, then clone your fork
+        locally. Here's exactly what each one does and why.
+      </p>
+      <div class="fk-vis reveal">
+        <div class="fk-repo fk-orig">
+          <div class="fk-icon">📦</div>
+          <div class="fk-owner">torvalds /</div>
+          <div class="fk-name">linux</div>
+          <span class="fk-tag">original repo</span>
+        </div>
+        <div class="fk-mid">
+          <div class="fk-mid-lbl">🍴 Fork on GitHub</div>
+          <div style="font-size: 1.5rem">→</div>
+          <div
+            style="
+              width: 2px;
+              height: 24px;
+              background: var(--border);
+              margin: 0 auto;
+            "
+          ></div>
+          <div style="font-size: 1.5rem">📋</div>
+          <div class="fk-mid-lbl" style="color: var(--green)">
+            git clone locally
+          </div>
+        </div>
+        <div class="fk-repo fk-mine">
+          <div class="fk-icon">📦</div>
+          <div class="fk-owner">you /</div>
+          <div class="fk-name">linux</div>
+          <span class="fk-tag">your copy — do whatever you want</span>
+        </div>
+      </div>
+      <div class="fk-flow reveal">
+        <div class="fk-step">
+          <div class="fk-num">STEP 01 — GITHUB</div>
+          <h4>🍴 Fork</h4>
+          <p>
+            Click "Fork" on any GitHub repo. A copy lands under your account.
+            Push to it, delete things, experiment — the original stays
+            completely untouched.
+          </p>
+          <code class="fk-cmd"
+            >github.com/original/repo → Fork → github.com/you/repo</code
+          >
+        </div>
+        <div class="fk-step">
+          <div class="fk-num">STEP 02 — TERMINAL</div>
+          <h4>📋 Clone Your Fork</h4>
+          <p>
+            Download your fork to your machine so you can actually write code.
+            This is where Git takes over from GitHub.
+          </p>
+          <code class="fk-cmd">git clone https://github.com/you/repo.git</code>
+        </div>
+        <div class="fk-step">
+          <div class="fk-num">STEP 03 — TERMINAL</div>
+          <h4>🔗 Add Upstream</h4>
+          <p>
+            Connect your local copy to the original repo so you can pull in
+            updates from it without touching your fork.
+          </p>
+          <code class="fk-cmd"
+            >git remote add upstream https://github.com/original/repo.git</code
+          >
+        </div>
+        <div class="fk-step">
+          <div class="fk-num">STEP 04 — GITHUB</div>
+          <h4>📬 Open a Pull Request</h4>
+          <p>
+            Push your changes to your fork, go to GitHub, and open a PR from
+            your fork back to the original. That's how open source contribution
+            works.
+          </p>
+          <code class="fk-cmd"
+            >git push origin your-branch → GitHub → New Pull Request</code
+          >
+        </div>
+      </div>
+    </section>
+
+    <hr class="div" />
+
+    <!-- 06 MISTAKES -->
+    <section id="s6">
+      <div class="s-tag">06 — When Things Break</div>
+      <h2 class="s-title">Common mistakes.<br />And how to escape them.</h2>
+      <p class="s-lead">
+        Senior devs hit these too. The difference is not panicking — knowing the
+        fix before you need it.
+      </p>
+      <div class="mk-grid reveal">
+        <div class="mk">
+          <div class="mk-num">01</div>
+          <div>
+            <div class="mk-title">
+              Committed to main instead of a feature branch
+            </div>
+            <div class="mk-desc">
+              You forgot to create a branch. Now your WIP commits are sitting
+              right on main.
+            </div>
+            <div class="mk-fix-lbl">Fix</div>
+            <div class="mk-fix">
+              git branch feature/name → git reset HEAD~1 --soft → git checkout
+              feature/name → git add . → git commit
+            </div>
+          </div>
+          <div class="mk-icon">😬</div>
+        </div>
+        <div class="mk">
+          <div class="mk-num">02</div>
+          <div>
+            <div class="mk-title">
+              Pushed a .env file or API key to a public repo
+            </div>
+            <div class="mk-desc">
+              If it's public, treat the key as compromised immediately. Bots
+              scrape GitHub in real time — a history rewrite won't save you.
+            </div>
+            <div class="mk-fix-lbl">Fix (both steps, no shortcuts)</div>
+            <div class="mk-fix">
+              1. Revoke and rotate the key right now &nbsp; 2. Add .env to
+              .gitignore before your first commit next time
+            </div>
+          </div>
+          <div class="mk-icon">🔑</div>
+        </div>
+        <div class="mk">
+          <div class="mk-num">03</div>
+          <div>
+            <div class="mk-title">
+              Push rejected — remote has commits you don't have
+            </div>
+            <div class="mk-desc">
+              Someone else pushed while you were working. Git won't let you
+              overwrite their commits.
+            </div>
+            <div class="mk-fix-lbl">Fix</div>
+            <div class="mk-fix">
+              git pull --rebase origin main → fix any conflicts → git push
+            </div>
+          </div>
+          <div class="mk-icon">⛔</div>
+        </div>
+        <div class="mk">
+          <div class="mk-num">04</div>
+          <div>
+            <div class="mk-title">
+              Deleted a branch that had uncommitted work
+            </div>
+            <div class="mk-desc">
+              You ran <mono>git branch -D branch-name</mono>. The pointer is
+              gone but the commits still exist for ~30 days.
+            </div>
+            <div class="mk-fix-lbl">Fix</div>
+            <div class="mk-fix">
+              git reflog → find the last commit SHA → git checkout -b
+              recovered-branch &lt;SHA&gt;
+            </div>
+          </div>
+          <div class="mk-icon">🗑️</div>
+        </div>
+        <div class="mk">
+          <div class="mk-num">05</div>
+          <div>
+            <div class="mk-title">
+              Merge conflict and you don't know which version to keep
+            </div>
+            <div class="mk-desc">
+              You see <mono>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</mono> in your
+              file and have no idea what to do next.
+            </div>
+            <div class="mk-fix-lbl">Fix</div>
+            <div class="mk-fix">
+              Open the file → keep the code you want → delete ALL conflict
+              markers → git add → git commit
+            </div>
+          </div>
+          <div class="mk-icon">💢</div>
+        </div>
+        <div class="mk">
+          <div class="mk-num">06</div>
+          <div>
+            <div class="mk-title">Bad commit message that's already pushed</div>
+            <div class="mk-desc">
+              "fix stuff" is now in your public history. Amend won't work
+              cleanly after pushing to a shared branch.
+            </div>
+            <div class="mk-fix-lbl">Damage control</div>
+            <div class="mk-fix">
+              Personal repo: git commit --amend → git push --force-with-lease
+              &nbsp;|&nbsp; Shared repo: move on, write a better one next time
+            </div>
+          </div>
+          <div class="mk-icon">😅</div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div" />
+
+    <!-- 07 GLOSSARY -->
+    <section id="s7">
+      <div class="s-tag">07 — Quick Reference</div>
+      <h2 class="s-title">Every term.</h2>
+      <p class="s-lead">
+        No over-explained definitions. Just what you actually need to know.
+        Search to filter.
+      </p>
+      <div class="gl-search-wrap">
+        <span class="gl-ico">🔍</span>
+        <input
+          class="gl-search"
+          type="text"
+          placeholder="Search — try 'HEAD' or 'rebase'..."
+          oninput="filterGl(this.value)"
+        />
+      </div>
+      <div class="gl-grid" id="gl-grid">
+        <div class="gl-card" data-t="repository repo project">
+          <div class="g-term">repository</div>
+          <div class="g-def">
+            A project tracked by Git. Contains all your files plus the complete
+            history of every change — stored inside a hidden
+            <mono>.git</mono> folder.
+          </div>
+        </div>
+        <div class="gl-card" data-t="commit snapshot save point">
+          <div class="g-term">commit</div>
+          <div class="g-def">
+            A saved snapshot of staged changes. Has a unique hash, your name, a
+            timestamp, and your message. The atomic unit of Git history.
+          </div>
+        </div>
+        <div class="gl-card" data-t="branch pointer feature isolation">
+          <div class="g-term">branch</div>
+          <div class="g-def">
+            A lightweight pointer to a commit. Creating one costs nothing. Lets
+            you work in isolation without touching the main codebase.
+          </div>
+        </div>
+        <div class="gl-card" data-t="merge combine integrate branches">
+          <div class="g-term">merge</div>
+          <div class="g-def">
+            Combining two branches. If they both changed the same line, you get
+            a conflict to resolve. If not, Git handles it automatically.
+          </div>
+        </div>
+        <div class="gl-card" data-t="rebase linear history replay clean">
+          <div class="g-term">rebase</div>
+          <div class="g-def">
+            Replaying your commits on top of another branch. Creates a clean,
+            linear history. Great for local branches — risky on shared ones
+            since it rewrites history.
+          </div>
+        </div>
+        <div class="gl-card" data-t="HEAD pointer position current">
+          <div class="g-term">HEAD</div>
+          <div class="g-def">
+            A pointer to where you currently are in history. Usually points to
+            the latest commit on your active branch. If it points to a commit
+            directly instead of a branch, you're in "detached HEAD" state.
+          </div>
+        </div>
+        <div class="gl-card" data-t="origin remote name default alias">
+          <div class="g-term">origin</div>
+          <div class="g-def">
+            The default name Git gives to the remote you cloned from. Just an
+            alias for the URL. You can rename it or have multiple remotes with
+            different names.
+          </div>
+        </div>
+        <div class="gl-card" data-t="remote cloud github server hosted">
+          <div class="g-term">remote</div>
+          <div class="g-def">
+            A version of your repo hosted elsewhere — GitHub, GitLab, etc. You
+            push to share, pull to receive. A repo can have multiple remotes.
+          </div>
+        </div>
+        <div class="gl-card" data-t="staging area index add git add">
+          <div class="g-term">staging area</div>
+          <div class="g-def">
+            The middle layer between your working files and a commit. You
+            <mono>git add</mono> things into it. Lets you choose exactly what
+            goes into the next commit.
+          </div>
+        </div>
+        <div class="gl-card" data-t="working tree directory files edit">
+          <div class="g-term">working tree</div>
+          <div class="g-def">
+            The actual files you see and edit in your project folder. Changes
+            here are untracked until you stage them.
+          </div>
+        </div>
+        <div
+          class="gl-card"
+          data-t="pull request PR review github merge proposal"
+        >
+          <div class="g-term">pull request (PR)</div>
+          <div class="g-def">
+            A GitHub feature — not a Git command. A proposal to merge your
+            branch into another, with space for code review, discussion, and
+            approval before anything touches main.
+          </div>
+        </div>
+        <div class="gl-card" data-t="fork copy github account your">
+          <div class="g-term">fork</div>
+          <div class="g-def">
+            A copy of someone else's GitHub repo under your own account. Fully
+            independent — push freely without affecting the original. The
+            foundation of open source contribution.
+          </div>
+        </div>
+        <div class="gl-card" data-t="clone download local machine copy">
+          <div class="g-term">clone</div>
+          <div class="g-def">
+            Downloading a remote repo to your machine. Includes full history.
+            Automatically sets the source as <mono>origin</mono>.
+          </div>
+        </div>
+        <div class="gl-card" data-t="stash shelve pocket uncommitted temporary">
+          <div class="g-term">stash</div>
+          <div class="g-def">
+            A temporary shelf for uncommitted changes. Lets you switch tasks
+            without committing half-done work.
+            <mono>git stash pop</mono> restores them.
+          </div>
+        </div>
+        <div class="gl-card" data-t="diff difference compare lines changes">
+          <div class="g-term">diff</div>
+          <div class="g-def">
+            A line-by-line comparison showing what changed. Red = removed, green
+            = added. Shown by <mono>git diff</mono> before staging, or between
+            any two commits.
+          </div>
+        </div>
+        <div class="gl-card" data-t="gitignore ignore exclude node_modules env">
+          <div class="g-term">.gitignore</div>
+          <div class="g-def">
+            A file listing patterns Git should never track — like
+            <mono>node_modules/</mono>, <mono>.env</mono>, or build folders. Set
+            it up before your very first commit on every project.
+          </div>
+        </div>
+        <div class="gl-card" data-t="hash sha commit id unique fingerprint">
+          <div class="g-term">hash / SHA</div>
+          <div class="g-def">
+            A unique 40-character ID automatically generated for every commit.
+            Based on the content itself. You only ever need the first 7
+            characters in commands.
+          </div>
+        </div>
+        <div class="gl-card" data-t="detached HEAD commit directly state">
+          <div class="g-term">detached HEAD</div>
+          <div class="g-def">
+            HEAD points to a specific commit instead of a branch. New commits
+            here can be lost if you switch. Create a branch immediately if you
+            want to keep work.
+          </div>
+        </div>
+        <div class="gl-card" data-t="upstream original source fork remote">
+          <div class="g-term">upstream</div>
+          <div class="g-def">
+            The original repo you forked from. Add it as a second remote to pull
+            in updates from the source without affecting your fork.
+          </div>
+        </div>
+        <div class="gl-card" data-t="tag release version marker permanent">
+          <div class="g-term">tag</div>
+          <div class="g-def">
+            A permanent marker on a specific commit, usually for releases like
+            <mono>v1.0.0</mono>. Unlike branches, tags don't move when you make
+            new commits.
+          </div>
+        </div>
+        <div class="gl-card" data-t="reflog recovery journal history lost">
+          <div class="g-term">reflog</div>
+          <div class="g-def">
+            Git's private journal of every place HEAD has been. Keeps data for
+            ~30 days. If you've lost commits or accidentally deleted a branch,
+            look here first.
+          </div>
+        </div>
+        <div class="gl-card" data-t="merge conflict markers resolve edit">
+          <div class="g-term">merge conflict</div>
+          <div class="g-def">
+            What happens when two branches both changed the same part of a file.
+            Git marks it with conflict markers and waits for you to decide what
+            to keep.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="ft-title">Now go build something.</div>
+      <p class="ft-sub">
+        This page was built with plain HTML & CSS and hosted on GitHub Pages.
+      </p>
+      <div class="ft-made">
+        Built as a learning project · git & github visual guide
+      </div>
+    </footer>
+
+    <script>
+      // cursor
+      const cur = document.getElementById("cursor");
+      document.addEventListener("mousemove", (e) => {
+        cur.style.left = e.clientX + "px";
+        cur.style.top = e.clientY + "px";
+      });
+      document
+        .querySelectorAll("a,button,.cmd-card,.mk,.gl-card,.brc-item")
+        .forEach((el) => {
+          el.addEventListener("mouseenter", () => cur.classList.add("hovered"));
+          el.addEventListener("mouseleave", () =>
+            cur.classList.remove("hovered"),
+          );
+        });
+
+      // tabs
+      function switchTab(id, btn) {
+        document
+          .querySelectorAll(".cmd-panel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".cmd-tab")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById("panel-" + id).classList.add("active");
+        btn.classList.add("active");
+      }
+
+      // copy
+      function cpy(btn, text) {
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = "copied!";
+          btn.style.color = "var(--green)";
+          setTimeout(() => {
+            btn.textContent = "copy";
+            btn.style.color = "";
+          }, 1500);
+        });
+      }
+
+      // glossary filter
+      function filterGl(v) {
+        const q = v.toLowerCase();
+        document.querySelectorAll(".gl-card").forEach((c) => {
+          const s = (c.dataset.t + " " + c.textContent).toLowerCase();
+          c.classList.toggle("hidden", q.length > 0 && !s.includes(q));
+        });
+      }
+
+      // scroll reveal
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) e.target.classList.add("visible");
+          });
+        },
+        { threshold: 0.1 },
+      );
+      document.querySelectorAll(".reveal").forEach((el) => obs.observe(el));
+
+      // active nav
+      const secs = document.querySelectorAll('section[id],[id="hero"]');
+      const navAs = document.querySelectorAll("nav a");
+      window.addEventListener(
+        "scroll",
+        () => {
+          let cur2 = "";
+          secs.forEach((s) => {
+            if (window.scrollY >= s.offsetTop - 200) cur2 = s.id;
+          });
+          navAs.forEach((a) =>
+            a.classList.toggle("active", a.getAttribute("href") === "#" + cur2),
+          );
+        },
+        { passive: true },
+      );
+    </script>
+  </body>
+</html>
